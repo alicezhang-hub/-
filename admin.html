@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课表数据管理</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .admin-container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .admin-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .admin-section h2 {
+            color: #4a6fa5;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.1);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5a8a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .data-table th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .homework-form {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background-color: white;
+        }
+        
+        .homework-list {
+            margin-top: 20px;
+        }
+        
+        .homework-item {
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background-color: white;
+        }
+        
+        .homework-item h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        
+        .homework-item p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1>课表数据管理</h1>
+        
+        <!-- 课程管理 -->
+        <div class="admin-section">
+            <h2>课程管理</h2>
+            
+            <form id="course-form">
+                <div class="form-group">
+                    <label for="course-name">课程名称</label>
+                    <input type="text" id="course-name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-day">星期</label>
+                    <select id="course-day" name="day" required>
+                        <option value="0">周一</option>
+                        <option value="1">周二</option>
+                        <option value="2">周三</option>
+                        <option value="3">周四</option>
+                        <option value="4">周五</option>
+                        <option value="5">周六</option>
+                        <option value="6">周日</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-start">开始时间</label>
+                    <select id="course-start" name="start" required>
+                        <option value="0">08:00</option>
+                        <option value="1">09:00</option>
+                        <option value="2">10:00</option>
+                        <option value="3">11:00</option>
+                        <option value="4">12:00</option>
+                        <option value="5">14:00</option>
+                        <option value="6">15:00</option>
+                        <option value="7">16:00</option>
+                        <option value="8">17:00</option>
+                        <option value="9">18:00</option>
+                        <option value="10">19:00</option>
+                        <option value="11">20:00</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-end">结束时间</label>
+                    <select id="course-end" name="end" required>
+                        <option value="1">09:00</option>
+                        <option value="2">10:00</option>
+                        <option value="3">11:00</option>
+                        <option value="4">12:00</option>
+                        <option value="5">14:00</option>
+                        <option value="6">15:00</option>
+                        <option value="7">16:00</option>
+                        <option value="8">17:00</option>
+                        <option value="9">18:00</option>
+                        <option value="10">19:00</option>
+                        <option value="11">20:00</option>
+                        <option value="12">21:00</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-location">地点</label>
+                    <input type="text" id="course-location" name="location" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-color">颜色</label>
+                    <select id="course-color" name="color" required>
+                        <option value="1">黄色</option>
+                        <option value="2">绿色</option>
+                        <option value="3">蓝色</option>
+                        <option value="4">红色</option>
+                        <option value="5">紫色</option>
+                        <option value="6">粉色</option>
+                        <option value="7">天蓝色</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-video">视频链接</label>
+                    <input type="url" id="course-video" name="videoLink" value="#">
+                </div>
+                
+                <input type="hidden" id="course-id" name="id">
+                <button type="submit" class="btn btn-primary">保存课程</button>
+                <button type="button" id="cancel-course" class="btn btn-secondary">取消</button>
+            </form>
+            
+            <table class="data-table" id="courses-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>课程名称</th>
+                        <th>星期</th>
+                        <th>时间</th>
+                        <th>地点</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 动态生成 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 作业管理 -->
+        <div class="admin-section">
+            <h2>作业管理</h2>
+            
+            <div class="form-group">
+                <label for="homework-course">选择课程</label>
+                <select id="homework-course" required>
+                    <option value="">请选择课程</option>
+                    <!-- 动态生成 -->
+                </select>
+            </div>
+            
+            <div class="homework-form">
+                <h3>添加/编辑作业</h3>
+                <form id="homework-form">
+                    <div class="form-group">
+                        <label for="homework-title">作业标题</label>
+                        <input type="text" id="homework-title" name="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="homework-description">作业描述</label>
+                        <textarea id="homework-description" name="description" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="homework-status">状态</label>
+                        <select id="homework-status" name="status" required>
+                            <option value="pending">未完成</option>
+                            <option value="completed">已完成</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="homework-ddl">截止时间</label>
+                        <input type="datetime-local" id="homework-ddl" name="ddl" required>
+                    </div>
+                    
+                    <input type="hidden" id="homework-id" name="id">
+                    <input type="hidden" id="homework-course-id" name="courseId">
+                    <button type="submit" class="btn btn-primary">保存作业</button>
+                    <button type="button" id="cancel-homework" class="btn btn-secondary">取消</button>
+                </form>
+            </div>
+            
+            <div class="homework-list" id="homework-list">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="supabase.js"></script>
+    <script>
+        // 全局变量
+        let currentCourseId = null;
+        
+        // 页面加载完成后执行
+        window.addEventListener('DOMContentLoaded', async function() {
+            try {
+                await loadCourses();
+                await loadCoursesForHomework();
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                showMessage('加载数据失败', 'error');
+            }
+        });
+        
+        // 加载课程数据
+        async function loadCourses() {
+            const { data: courses, error } = await supabase
+                .from('courses')
+                .select('*');
+            
+            if (error) {
+                console.error('加载课程失败:', error);
+                return;
+            }
+            
+            const tableBody = document.querySelector('#courses-table tbody');
+            tableBody.innerHTML = '';
+            
+            courses.forEach(course => {
+                const row = document.createElement('tr');
+                const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+                const startTime = getTimeString(course.start);
+                const endTime = getTimeString(course.end);
+                
+                row.innerHTML = `
+                    <td>${course.id}</td>
+                    <td>${course.name}</td>
+                    <td>${dayNames[course.day]}</td>
+                    <td>${startTime} - ${endTime}</td>
+                    <td>${course.location}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="editCourse(${course.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteCourse(${course.id})">删除</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 加载课程下拉列表
+        async function loadCoursesForHomework() {
+            const { data: courses, error } = await supabase
+                .from('courses')
+                .select('*');
+            
+            if (error) {
+                console.error('加载课程失败:', error);
+                return;
+            }
+            
+            const select = document.getElementById('homework-course');
+            select.innerHTML = '<option value="">请选择课程</option>';
+            
+            courses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course.id;
+                option.textContent = course.name;
+                select.appendChild(option);
+            });
+        }
+        
+        // 加载作业数据
+        async function loadHomework(courseId) {
+            if (!courseId) return;
+            
+            const { data: homework, error } = await supabase
+                .from('homework')
+                .select('*')
+                .eq('course_id', courseId);
+            
+            if (error) {
+                console.error('加载作业失败:', error);
+                return;
+            }
+            
+            const homeworkList = document.getElementById('homework-list');
+            homeworkList.innerHTML = '';
+            
+            homework.forEach(item => {
+                const statusText = item.status === 'completed' ? '已完成' : '未完成';
+                const statusColor = item.status === 'completed' ? '#27ae60' : '#f39c12';
+                
+                const homeworkItem = document.createElement('div');
+                homeworkItem.className = 'homework-item';
+                homeworkItem.innerHTML = `
+                    <h4>${item.title}</h4>
+                    <p><strong>状态：</strong><span style="color: ${statusColor};">${statusText}</span></p>
+                    <p><strong>截止时间：</strong>${item.ddl}</p>
+                    <p><strong>描述：</strong>${item.description}</p>
+                    <button class="btn btn-secondary" onclick="editHomework(${item.id}, ${courseId})")>编辑</button>
+                    <button class="btn btn-danger" onclick="deleteHomework(${item.id}, ${courseId})")>删除</button>
+                `;
+                
+                homeworkList.appendChild(homeworkItem);
+            });
+        }
+        
+        // 课程表单提交
+        document.getElementById('course-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const course = {
+                id: formData.get('id') || null,
+                name: formData.get('name'),
+                day: parseInt(formData.get('day')),
+                start: parseInt(formData.get('start')),
+                end: parseInt(formData.get('end')),
+                location: formData.get('location'),
+                color: parseInt(formData.get('color')),
+                video_link: formData.get('videoLink')
+            };
+            
+            try {
+                let result;
+                if (course.id) {
+                    // 更新课程
+                    result = await supabase
+                        .from('courses')
+                        .upsert(course);
+                } else {
+                    // 创建课程
+                    result = await supabase
+                        .from('courses')
+                        .insert(course);
+                }
+                
+                if (result.error) {
+                    throw result.error;
+                }
+                
+                showMessage('课程保存成功', 'success');
+                resetCourseForm();
+                await loadCourses();
+                await loadCoursesForHomework();
+            } catch (error) {
+                console.error('保存课程失败:', error);
+                showMessage('保存课程失败: ' + error.message, 'error');
+            }
+        });
+        
+        // 作业表单提交
+        document.getElementById('homework-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const homework = {
+                id: formData.get('id') || null,
+                course_id: parseInt(formData.get('courseId')),
+                title: formData.get('title'),
+                description: formData.get('description'),
+                status: formData.get('status'),
+                ddl: formData.get('ddl')
+            };
+            
+            try {
+                let result;
+                if (homework.id) {
+                    // 更新作业
+                    result = await supabase
+                        .from('homework')
+                        .upsert(homework);
+                } else {
+                    // 创建作业
+                    result = await supabase
+                        .from('homework')
+                        .insert(homework);
+                }
+                
+                if (result.error) {
+                    throw result.error;
+                }
+                
+                showMessage('作业保存成功', 'success');
+                resetHomeworkForm();
+                await loadHomework(homework.course_id);
+            } catch (error) {
+                console.error('保存作业失败:', error);
+                showMessage('保存作业失败: ' + error.message, 'error');
+            }
+        });
+        
+        // 编辑课程
+        async function editCourse(id) {
+            const { data: courses, error } = await supabase
+                .from('courses')
+                .select('*')
+                .eq('id', id)
+                .single();
+            
+            if (error) {
+                console.error('加载课程失败:', error);
+                showMessage('加载课程失败', 'error');
+                return;
+            }
+            
+            document.getElementById('course-id').value = courses.id;
+            document.getElementById('course-name').value = courses.name;
+            document.getElementById('course-day').value = courses.day;
+            document.getElementById('course-start').value = courses.start;
+            document.getElementById('course-end').value = courses.end;
+            document.getElementById('course-location').value = courses.location;
+            document.getElementById('course-color').value = courses.color;
+            document.getElementById('course-video').value = courses.video_link;
+        }
+        
+        // 删除课程
+        async function deleteCourse(id) {
+            if (!confirm('确定要删除这门课程吗？相关的作业也会被删除。')) {
+                return;
+            }
+            
+            try {
+                // 删除相关作业
+                await supabase
+                    .from('homework')
+                    .delete()
+                    .eq('course_id', id);
+                
+                // 删除课程
+                const { error } = await supabase
+                    .from('courses')
+                    .delete()
+                    .eq('id', id);
+                
+                if (error) {
+                    throw error;
+                }
+                
+                showMessage('课程删除成功', 'success');
+                await loadCourses();
+                await loadCoursesForHomework();
+                resetHomeworkForm();
+                document.getElementById('homework-list').innerHTML = '';
+            } catch (error) {
+                console.error('删除课程失败:', error);
+                showMessage('删除课程失败: ' + error.message, 'error');
+            }
+        }
+        
+        // 编辑作业
+        async function editHomework(id, courseId) {
+            const { data: homework, error } = await supabase
+                .from('homework')
+                .select('*')
+                .eq('id', id)
+                .single();
+            
+            if (error) {
+                console.error('加载作业失败:', error);
+                showMessage('加载作业失败', 'error');
+                return;
+            }
+            
+            document.getElementById('homework-id').value = homework.id;
+            document.getElementById('homework-course-id').value = homework.course_id;
+            document.getElementById('homework-title').value = homework.title;
+            document.getElementById('homework-description').value = homework.description;
+            document.getElementById('homework-status').value = homework.status;
+            document.getElementById('homework-ddl').value = homework.ddl.replace(' ', 'T');
+            document.getElementById('homework-course').value = courseId;
+        }
+        
+        // 删除作业
+        async function deleteHomework(id, courseId) {
+            if (!confirm('确定要删除这个作业吗？')) {
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('homework')
+                    .delete()
+                    .eq('id', id);
+                
+                if (error) {
+                    throw error;
+                }
+                
+                showMessage('作业删除成功', 'success');
+                await loadHomework(courseId);
+            } catch (error) {
+                console.error('删除作业失败:', error);
+                showMessage('删除作业失败: ' + error.message, 'error');
+            }
+        }
+        
+        // 重置课程表单
+        function resetCourseForm() {
+            document.getElementById('course-form').reset();
+            document.getElementById('course-id').value = '';
+        }
+        
+        // 重置作业表单
+        function resetHomeworkForm() {
+            document.getElementById('homework-form').reset();
+            document.getElementById('homework-id').value = '';
+            document.getElementById('homework-course-id').value = '';
+        }
+        
+        // 显示消息
+        function showMessage(message, type) {
+            const container = document.querySelector('.admin-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'success' ? 'success-message' : 'error-message';
+            messageDiv.textContent = message;
+            
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            // 3秒后自动删除消息
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+        
+        // 获取时间字符串
+        function getTimeString(slot) {
+            const hours = 8 + slot;
+            return `${hours.toString().padStart(2, '0')}:00`;
+        }
+        
+        // 课程选择变化时加载作业
+        document.getElementById('homework-course').addEventListener('change', function() {
+            const courseId = parseInt(this.value);
+            if (courseId) {
+                loadHomework(courseId);
+                document.getElementById('homework-course-id').value = courseId;
+            } else {
+                document.getElementById('homework-list').innerHTML = '';
+                document.getElementById('homework-course-id').value = '';
+            }
+        });
+        
+        // 取消按钮
+        document.getElementById('cancel-course').addEventListener('click', resetCourseForm);
+        document.getElementById('cancel-homework').addEventListener('click', resetHomeworkForm);
+    </script>
+</body>
+</html>

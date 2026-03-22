@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑课程</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .edit-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .edit-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .edit-section h2 {
+            color: #4a6fa5;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.1);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5a8a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .course-list {
+            margin-top: 20px;
+        }
+        
+        .course-item {
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .course-item h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        
+        .course-item p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .course-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4a6fa5;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link:hover {
+            color: #3a5a8a;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="edit-container">
+        <h1>编辑课程</h1>
+        
+        <!-- 课程编辑表单 -->
+        <div class="edit-section">
+            <h2>课程信息</h2>
+            
+            <form id="course-form">
+                <div class="form-group">
+                    <label for="course-name">课程名称</label>
+                    <input type="text" id="course-name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-day">星期</label>
+                    <select id="course-day" name="day" required>
+                        <option value="0">周一</option>
+                        <option value="1">周二</option>
+                        <option value="2">周三</option>
+                        <option value="3">周四</option>
+                        <option value="4">周五</option>
+                        <option value="5">周六</option>
+                        <option value="6">周日</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-start">开始时间</label>
+                    <select id="course-start" name="start" required>
+                        <option value="0">08:00</option>
+                        <option value="1">09:00</option>
+                        <option value="2">10:00</option>
+                        <option value="3">11:00</option>
+                        <option value="4">12:00</option>
+                        <option value="5">14:00</option>
+                        <option value="6">15:00</option>
+                        <option value="7">16:00</option>
+                        <option value="8">17:00</option>
+                        <option value="9">18:00</option>
+                        <option value="10">19:00</option>
+                        <option value="11">20:00</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-end">结束时间</label>
+                    <input type="time" id="course-end" name="end" required>
+                    <small class="form-text text-muted">请输入课程结束时间，格式：HH:MM</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-location">地点</label>
+                    <input type="text" id="course-location" name="location" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-color">颜色</label>
+                    <select id="course-color" name="color" required>
+                        <option value="1">黄色</option>
+                        <option value="2">绿色</option>
+                        <option value="3">蓝色</option>
+                        <option value="4">红色</option>
+                        <option value="5">紫色</option>
+                        <option value="6">粉色</option>
+                        <option value="7">天蓝色</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="course-video">视频链接（选填）</label>
+                    <input type="url" id="course-video" name="videoLink" value="#">
+                </div>
+                
+                <input type="hidden" id="course-id" name="id">
+                <button type="submit" class="btn btn-primary">保存课程</button>
+                <button type="button" id="cancel-edit" class="btn btn-secondary">取消</button>
+            </form>
+        </div>
+        
+        <!-- 课程列表 -->
+        <div class="edit-section">
+            <h2>课程列表</h2>
+            <div class="course-list" id="course-list">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+        
+        <a href="index.html" class="back-link">返回课表</a>
+    </div>
+    
+    <script>
+        // 先初始化Supabase
+        const supabaseUrl = 'https://sfjqdworjhubnlvwcxxn.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmanFkd29yamh1Ym5sdndjeHhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjQ4MDgsImV4cCI6MjA4OTI0MDgwOH0.fmlQyz_MxfZdzr90LNZ0zPiP-RgOuraP3yL1syWlqLQ';
+        
+        // 使用CDN引入的createClient
+        if (window.createClient) {
+            // 直接使用全局的createClient函数
+            window.supabaseClient = window.createClient(supabaseUrl, supabaseKey);
+        } else if (window.supabase && window.supabase.createClient) {
+            // 使用window.supabase.createClient
+            window.supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+        } else {
+            console.error('Supabase库未正确加载');
+        }
+    </script>
+    <script src="data.js"></script>
+    <script>
+        // 全局变量
+        let currentCourses = [];
+        
+        // 页面加载完成后执行
+        window.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // 初始化时间选择器
+                initTimeSelectors();
+                
+                // 加载数据
+                currentCourses = await loadData();
+                if (currentCourses.length === 0) {
+                    console.log('暂无课程数据');
+                }
+                renderCourseList();
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                showMessage('加载数据失败', 'error');
+            }
+        });
+        
+        // 渲染课程列表
+        function renderCourseList() {
+            const courseList = document.getElementById('course-list');
+            courseList.innerHTML = '';
+            
+            currentCourses.forEach(course => {
+                const courseItem = document.createElement('div');
+                courseItem.className = 'course-item';
+                const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+                const startTime = getTimeString(course.start);
+                const endTime = getTimeString(course.end);
+                
+                courseItem.innerHTML = `
+                    <div>
+                        <h4>${course.name}</h4>
+                        <p><strong>时间：</strong>${dayNames[course.day]} ${startTime} - ${endTime}</p>
+                        <p><strong>地点：</strong>${course.location}</p>
+                    </div>
+                    <div class="course-actions">
+                        <button class="btn btn-secondary" onclick="editCourse(${course.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteCourse(${course.id})">删除</button>
+                    </div>
+                `;
+                
+                courseList.appendChild(courseItem);
+            });
+        }
+        
+        // 编辑课程
+        function editCourse(id) {
+            const course = currentCourses.find(c => c.id === id);
+            if (!course) return;
+            
+            document.getElementById('course-id').value = course.id;
+            document.getElementById('course-name').value = course.name;
+            document.getElementById('course-day').value = course.day;
+            document.getElementById('course-start').value = course.start;
+            document.getElementById('course-end').value = getTimeString(course.end);
+            document.getElementById('course-location').value = course.location;
+            document.getElementById('course-color').value = course.color;
+            document.getElementById('course-video').value = course.videoLink || '#';
+        }
+        
+        // 删除课程
+        async function deleteCourse(id) {
+            if (!confirm('确定要删除这门课程吗？相关的作业也会被删除。')) {
+                return;
+            }
+            
+            try {
+                // 从数组中删除课程
+                currentCourses = currentCourses.filter(c => c.id !== id);
+                
+                // 保存到Supabase
+                const success = await saveData(currentCourses);
+                if (success) {
+                    showMessage('课程删除成功', 'success');
+                    renderCourseList();
+                } else {
+                    showMessage('课程删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除课程失败:', error);
+                showMessage('删除课程失败: ' + error.message, 'error');
+            }
+        }
+        
+        // 课程表单提交
+        document.getElementById('course-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const endTimeStr = formData.get('end');
+            const endSlot = timeToSlot(endTimeStr);
+            const courseId = formData.get('id');
+            
+            // 查找现有课程，保留作业数据
+            const existingCourse = currentCourses.find(c => c.id === courseId);
+            const homework = existingCourse ? existingCourse.homework : [];
+            
+            const course = {
+                id: courseId,
+                name: formData.get('name'),
+                day: parseInt(formData.get('day')),
+                start: parseInt(formData.get('start')),
+                end: endSlot,
+                location: formData.get('location'),
+                color: parseInt(formData.get('color')),
+                videoLink: formData.get('videoLink'),
+                homework: homework
+            };
+            
+            try {
+                // 检查是否是更新现有课程
+                const existingCourseIndex = currentCourses.findIndex(c => c.id === course.id);
+                if (existingCourseIndex >= 0) {
+                    // 更新现有课程
+                    currentCourses[existingCourseIndex] = course;
+                } else {
+                    // 添加新课程，不指定ID，让数据库自动生成
+                    const newCourse = { ...course };
+                    delete newCourse.id;
+                    currentCourses.push(newCourse);
+                }
+                
+                // 保存到Supabase
+                const success = await saveData(currentCourses);
+                if (success) {
+                    showMessage('课程保存成功', 'success');
+                    resetForm();
+                    // 重新加载数据，以获取数据库生成的ID
+                    currentCourses = await loadData();
+                    renderCourseList();
+                } else {
+                    showMessage('课程保存失败', 'error');
+                }
+            } catch (error) {
+                console.error('保存课程失败:', error);
+                showMessage('保存课程失败: ' + error.message, 'error');
+            }
+        });
+        
+        // 重置表单
+        function resetForm() {
+            document.getElementById('course-form').reset();
+            document.getElementById('course-id').value = '';
+        }
+        
+        // 显示消息
+        function showMessage(message, type) {
+            const container = document.querySelector('.edit-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'success' ? 'success-message' : 'error-message';
+            messageDiv.textContent = message;
+            
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            // 3秒后自动删除消息
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+        
+        // 加载课表设置
+        function loadTimetableSettings() {
+            const savedSettings = localStorage.getItem('timetableSettings');
+            if (savedSettings) {
+                return JSON.parse(savedSettings);
+            } else {
+                return {
+                    slotCount: 12,
+                    timeSlots: [
+                        '08:00', '09:00', '10:00', '11:00', '12:00',
+                        '14:00', '15:00', '16:00', '17:00', '18:00',
+                        '19:00', '20:00'
+                    ]
+                };
+            }
+        }
+        
+        // 获取时间字符串
+        function getTimeString(slot) {
+            const settings = loadTimetableSettings();
+            if (settings.timeSlots && settings.timeSlots[slot]) {
+                return settings.timeSlots[slot];
+            }
+            //  fallback to default
+            const hours = 8 + slot;
+            return `${hours.toString().padStart(2, '0')}:00`;
+        }
+        
+        // 初始化时间选择器
+        function initTimeSelectors() {
+            const settings = loadTimetableSettings();
+            const startTimeSelect = document.getElementById('course-start');
+            
+            // 清空现有选项
+            startTimeSelect.innerHTML = '';
+            
+            // 添加开始时间选项
+            settings.timeSlots.forEach((time, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = time;
+                startTimeSelect.appendChild(option);
+            });
+        }
+        
+        // 将时间字符串转换为时间槽索引
+        function timeToSlot(timeStr) {
+            try {
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                const totalMinutes = hours * 60 + minutes;
+                const startMinutes = 8 * 60; // 08:00
+                const slotMinutes = 60; // 每个时间槽60分钟
+                
+                let slot = Math.round((totalMinutes - startMinutes) / slotMinutes);
+                
+                // 确保slot在有效范围内
+                const settings = loadTimetableSettings();
+                const maxSlot = settings.timeSlots.length - 1;
+                
+                if (slot < 0) slot = 0;
+                if (slot > maxSlot) slot = maxSlot;
+                
+                return slot;
+            } catch (error) {
+                console.error('时间转换失败:', error);
+                return 1; // 默认返回1（09:00）
+            }
+        }
+        
+        // 测试时间转换函数
+        console.log('时间转换测试:');
+        console.log('09:00 ->', timeToSlot('09:00'));
+        console.log('10:30 ->', timeToSlot('10:30'));
+        console.log('14:00 ->', timeToSlot('14:00'));
+        
+        // 取消按钮
+        document.getElementById('cancel-edit').addEventListener('click', resetForm);
+    </script>
+</body>
+</html>

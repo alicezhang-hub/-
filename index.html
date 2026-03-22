@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大学生课表管理系统</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>大学生课表管理系统</h1>
+        
+        <!-- 周选择器和设置 -->
+        <div class="week-selector">
+            <button id="prev-week">上一周</button>
+            <h2 id="current-week">第1周</h2>
+            <button id="next-week">下一周</button>
+            <a href="settings.html" class="settings-link">设置</a>
+            <a href="edit-course.html" class="settings-link">编辑课程</a>
+        </div>
+        
+        <!-- 课表主体 -->
+        <div class="timetable">
+            <!-- 表头 -->
+            <div class="timetable-header">
+                <div class="time-slot"></div>
+                <div class="day-header">周一</div>
+                <div class="day-header">周二</div>
+                <div class="day-header">周三</div>
+                <div class="day-header">周四</div>
+                <div class="day-header">周五</div>
+                <div class="day-header">周六</div>
+                <div class="day-header">周日</div>
+            </div>
+            
+            <!-- 表体 -->
+            <div class="timetable-body">
+                <!-- 时间轴 -->
+                <div class="time-axis">
+                    <div class="time-slot">08:00</div>
+                    <div class="time-slot">09:00</div>
+                    <div class="time-slot">10:00</div>
+                    <div class="time-slot">11:00</div>
+                    <div class="time-slot">12:00</div>
+                    <div class="time-slot">14:00</div>
+                    <div class="time-slot">15:00</div>
+                    <div class="time-slot">16:00</div>
+                    <div class="time-slot">17:00</div>
+                    <div class="time-slot">18:00</div>
+                    <div class="time-slot">19:00</div>
+                    <div class="time-slot">20:00</div>
+                </div>
+                
+                <!-- 课表网格 -->
+                <div class="timetable-grid" id="timetable-grid">
+                    <!-- 动态生成的课程格子 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 作业提醒 -->
+        <div class="homework-reminder" id="homework-reminder">
+            <h3>作业提醒</h3>
+            <ul id="reminder-list">
+                <!-- 动态生成的提醒 -->
+            </ul>
+        </div>
+        
+        <!-- 复习计划 -->
+        <div class="review-plan" id="review-plan">
+            <h3>复习计划</h3>
+            <div class="plan-content">
+                <p>点击下方按钮生成个性化复习计划</p>
+                <button id="generate-plan" class="btn btn-primary">生成复习计划</button>
+                <div id="plan-result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="supabase.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

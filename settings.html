@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .settings-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .settings-section h2 {
+            color: #4a6fa5;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.1);
+        }
+        
+        .time-slots {
+            margin-top: 20px;
+        }
+        
+        .time-slot-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background-color: white;
+        }
+        
+        .time-slot-item input {
+            width: 100px;
+            margin-right: 10px;
+        }
+        
+        .time-slot-item .slot-index {
+            width: 50px;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5a8a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4a6fa5;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link:hover {
+            color: #3a5a8a;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <h1>系统设置</h1>
+        
+        <!-- 时间设置 -->
+        <div class="settings-section">
+            <h2>时间设置</h2>
+            
+            <div class="form-group">
+                <label>时间槽数量</label>
+                <input type="number" id="slot-count" min="6" max="16" value="12">
+            </div>
+            
+            <div class="time-slots" id="time-slots">
+                <!-- 动态生成时间槽 -->
+            </div>
+            
+            <button id="save-settings" class="btn btn-primary">保存设置</button>
+            <button id="reset-settings" class="btn btn-secondary">恢复默认</button>
+        </div>
+        
+        <a href="index.html" class="back-link">返回课表</a>
+    </div>
+    
+    <script>
+        // 加载设置
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('timetableSettings');
+            if (savedSettings) {
+                return JSON.parse(savedSettings);
+            }
+            return getDefaultSettings();
+        }
+        
+        // 默认设置
+        function getDefaultSettings() {
+            return {
+                slotCount: 12,
+                timeSlots: [
+                    '08:00', '09:00', '10:00', '11:00', '12:00',
+                    '14:00', '15:00', '16:00', '17:00', '18:00',
+                    '19:00', '20:00'
+                ]
+            };
+        }
+        
+        // 保存设置
+        function saveSettings(settings) {
+            localStorage.setItem('timetableSettings', JSON.stringify(settings));
+        }
+        
+        // 生成时间槽输入
+        function generateTimeSlots(slotCount, timeSlots) {
+            const container = document.getElementById('time-slots');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < slotCount; i++) {
+                const timeSlotItem = document.createElement('div');
+                timeSlotItem.className = 'time-slot-item';
+                
+                const time = timeSlots[i] || `${(8 + i).toString().padStart(2, '0')}:00`;
+                
+                timeSlotItem.innerHTML = `
+                    <div class="slot-index">${i + 1}.</div>
+                    <input type="time" class="time-input" value="${time}" data-index="${i}">
+                `;
+                
+                container.appendChild(timeSlotItem);
+            }
+        }
+        
+        // 页面加载完成后执行
+        window.addEventListener('DOMContentLoaded', function() {
+            const settings = loadSettings();
+            document.getElementById('slot-count').value = settings.slotCount;
+            generateTimeSlots(settings.slotCount, settings.timeSlots);
+            
+            // 时间槽数量变化
+            document.getElementById('slot-count').addEventListener('change', function() {
+                const slotCount = parseInt(this.value);
+                const settings = loadSettings();
+                generateTimeSlots(slotCount, settings.timeSlots);
+            });
+            
+            // 保存设置
+            document.getElementById('save-settings').addEventListener('click', function() {
+                const slotCount = parseInt(document.getElementById('slot-count').value);
+                const timeInputs = document.querySelectorAll('.time-input');
+                const timeSlots = [];
+                
+                timeInputs.forEach(input => {
+                    timeSlots[parseInt(input.dataset.index)] = input.value;
+                });
+                
+                const settings = {
+                    slotCount,
+                    timeSlots
+                };
+                
+                saveSettings(settings);
+                
+                // 显示成功消息
+                const container = document.querySelector('.settings-container');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'success-message';
+                messageDiv.textContent = '设置保存成功！';
+                
+                container.insertBefore(messageDiv, container.firstChild);
+                
+                // 3秒后自动删除消息
+                setTimeout(() => {
+                    messageDiv.remove();
+                }, 3000);
+            });
+            
+            // 恢复默认
+            document.getElementById('reset-settings').addEventListener('click', function() {
+                const defaultSettings = getDefaultSettings();
+                document.getElementById('slot-count').value = defaultSettings.slotCount;
+                generateTimeSlots(defaultSettings.slotCount, defaultSettings.timeSlots);
+            });
+        });
+    </script>
+</body>
+</html>
